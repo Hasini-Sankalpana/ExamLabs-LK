@@ -1,51 +1,81 @@
-import React from 'react';
-import './Footer.css';
-import facebook_icon from '../../assets/facebook_icon.png';
-import twitter_icon from '../../assets/twitter_icon.png';
-import linkedin_icon from '../../assets/linkedin_icon.png';
-import { Link } from 'react-router-dom';
+import { ActionIcon, Anchor, Box, Container, Divider, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { IconBrandFacebook, IconBrandLinkedin, IconBrandX, IconMail, IconPhone } from '@tabler/icons-react';
+import { Link } from 'react-router';
+import Logo from '../ui/Logo';
 
+const COLUMNS = [
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Subjects', to: '/subjects' },
+      { label: 'Practice exams', to: '/exams' },
+      { label: 'My dashboard', to: '/dashboard' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About us', to: '/aboutus' },
+      { label: 'Contact', to: '/contact' },
+      { label: 'Privacy policy', to: '/privacy-policy' },
+    ],
+  },
+];
 
-
-const Footer = () => {
+export default function Footer() {
   return (
-    <div className='footer' id='footer'>
-        <div className="footer-content">
-            <div className="footer-content-left">
-            <link
-    href="https://cdn.jsdelivr.net/npm/remixicon@4.0.0/fonts/remixicon.css"
-    rel="stylesheet"/>
-         <h2>ExamLabs LK <i className="ri-book-open-line"></i></h2>
-         <p>Unlock Your Potential with ExamLabs LK <br />Mastering Past Papers Made Easy.</p>
-         <div className="footer-social-icons">
-        <img src={facebook_icon} alt="" />
-        <img src={twitter_icon} alt="" />
-        <img src={linkedin_icon} alt="" />
+    <Box component="footer" bg="var(--mantine-color-default-hover)" mt={60} pt={50} pb="lg">
+      <Container size="xl">
+        <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="xl">
+          <Stack gap="sm">
+            <Logo />
+            <Text size="sm" c="dimmed" maw={280}>
+              Unlock your potential with ExamLabs LK: mastering past papers made easy.
+            </Text>
+            <Group gap="xs">
+              {[IconBrandFacebook, IconBrandX, IconBrandLinkedin].map((Icon, i) => (
+                <ActionIcon key={i} variant="default" size="lg" radius="xl" aria-label="Social link">
+                  <Icon size={18} />
+                </ActionIcon>
+              ))}
+            </Group>
+          </Stack>
 
-         </div>
-            </div>
-            <div className="footer-content-center">
-                <h2>COMPANY</h2>
-                <ul>
-                    <li><a href='/'>Home</a></li>
-                    <li> <a href='#about-content'>About Us</a></li>
-                    <li><Link to="/all-papers">Papers</Link></li>
-                    <li><Link to="/privacy-policy">Privacy Policy</Link></li>
-                </ul>
-            </div>
-            <div className="footer-content-right">
-                <h2>GET IN TOUCH</h2>
-                <ul>
-                    <li>0112500500</li>
-                    <li>Contact@ExamLabslk.com</li>
-                </ul>
-            </div>
-            
-        </div>
-      <hr />
-      <p className="footer-copyright">Copyright 2024 © ExamLabslk.com - All Right Reserved.</p>
-    </div>
-  )
+          {COLUMNS.map((col) => (
+            <Stack key={col.title} gap="xs">
+              <Title order={6} tt="uppercase" c="dimmed">
+                {col.title}
+              </Title>
+              {col.links.map((l) => (
+                <Anchor key={l.to} component={Link} to={l.to} size="sm" c="var(--mantine-color-text)">
+                  {l.label}
+                </Anchor>
+              ))}
+            </Stack>
+          ))}
+
+          <Stack gap="xs">
+            <Title order={6} tt="uppercase" c="dimmed">
+              Get in touch
+            </Title>
+            <Group gap={8}>
+              <IconPhone size={16} />
+              <Text size="sm">011 250 0500</Text>
+            </Group>
+            <Group gap={8}>
+              <IconMail size={16} />
+              <Anchor href="mailto:Contact@ExamLabslk.com" size="sm" c="var(--mantine-color-text)">
+                Contact@ExamLabslk.com
+              </Anchor>
+            </Group>
+          </Stack>
+        </SimpleGrid>
+
+        <Divider my="lg" />
+        <Text size="xs" c="dimmed" ta="center">
+          © {new Date().getFullYear()} ExamLabslk.com. All rights reserved.
+        </Text>
+      </Container>
+    </Box>
+  );
 }
-
-export default Footer

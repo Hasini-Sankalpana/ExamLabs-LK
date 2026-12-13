@@ -1,63 +1,33 @@
 import Favorite from '../models/favoriteModel.js';
-import jwt from 'jsonwebtoken';
+import Item from '../models/itemModel.js';
+import { badRequest, conflict, notFound } from '../utils/httpError.js';
 
-export const addFavoritePaper = async (req, res) => {
-    const { paperId, paperName,file } = req.body;
+// POST /api/favorites. Body: { paperId }
+export const addFavorite = async (req, res) => {
+  const { paperId } = req.body ?? {};
+  if (!paperId) throw badRequest('paperId is required');
 
-    try {
-        // Verify and decode the token to get user ID
-        const token = req.headers.authorization.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const userId = decoded.id;
+  const item = await Item.findById(paperId).lean();
+  if (!item) throw notFound('Paper not found');
+  const file = item.file || item.markingSchemeFile;
+  if (!file) throw badRequest('Only papers with a PDF can be added to favorites');
 
-        // Check if the paper is already in the favorites list
-        const existingFavorite = await Favorite.findOne({ userId, paperId });
-
-        if (existingFavorite) {
-            return res.status(400).json({ success: false, message: "Paper already in favorites" });
-        }
-
-        // Add new favorite
-        const favorite = new Favorite({ userId, paperId, paperName,file });
-        await favorite.save();
-
-        res.status(201).json({ success: true, message: "Paper added to favorites successfully" });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ success: false, message: "Internal server error" });
-    }
+  if (await Favorite.exists({ userId: req.user._id, paperId })) {
+    throw conflict('Paper already in favorites');
+  }
+  await Favorite.create({ userId: req.user._id, paperId, paperName: item.name, file });
+  res.status(201).json({ success: true, message: 'Added to favorites' });
 };
 
-
+// GET /api/favorites
 export const getFavorites = async (req, res) => {
-    try {
-        const token = req.headers.authorization.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const userId = decoded.id;
-
-        const favorites = await Favorite.find({ userId });
-        res.status(200).json({ success: true, favorites });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ success: false, message: "Internal server error" });
-    }
+  const favorites = await Favorite.find({ userId: req.user._id }).sort({ _id: -1 }).lean();
+  res.json({ success: true, favorites });
 };
 
+// DELETE /api/favorites/:paperId
 export const removeFavorite = async (req, res) => {
-    try {
-        const token = req.headers.authorization.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const userId = decoded.id;
-
-        const favorite = await Favorite.findOneAndDelete({ userId, paperId: req.params.paperId });
-
-        if (!favorite) {
-            return res.status(404).json({ success: false, message: "Favorite not found" });
-        }
-
-        res.status(200).json({ success: true, message: "Favorite removed successfully" });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ success: false, message: "Internal server error" });
-    }
+  const deleted = await Favorite.findOneAndDelete({ userId: req.user._id, paperId: req.params.paperId });
+  if (!deleted) throw notFound('Favorite not found');
+  res.json({ success: true, message: 'Removed from favorites' });
 };

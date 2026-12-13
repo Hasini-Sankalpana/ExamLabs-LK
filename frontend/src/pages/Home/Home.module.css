@@ -1,0 +1,19 @@
+.hero {
+  background:
+    radial-gradient(circle at 15% 20%, light-dark(rgba(99, 98, 242, 0.12), rgba(99, 98, 242, 0.2)), transparent 45%),
+    radial-gradient(circle at 85% 30%, light-dark(rgba(124, 58, 237, 0.1), rgba(124, 58, 237, 0.18)), transparent 40%);
+}
+
+.heroTitle {
+  font-size: 54px;
+  line-height: 1.1;
+  font-weight: 800;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    font-size: 36px;
+  }
+}
+
+.cta {
+  background: linear-gradient(135deg, var(--mantine-color-brand-8), var(--mantine-color-violet-7));
+}

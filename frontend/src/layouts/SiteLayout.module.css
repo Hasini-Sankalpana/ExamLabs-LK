@@ -1,0 +1,34 @@
+.header {
+  backdrop-filter: blur(10px);
+  background: light-dark(rgba(255, 255, 255, 0.85), rgba(26, 27, 30, 0.85));
+}
+
+.link {
+  display: block;
+  padding: 8px 14px;
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-0));
+  transition: background 120ms ease, color 120ms ease;
+
+  &:hover {
+    background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  }
+
+  &:global(.active) {
+    color: var(--mantine-color-brand-light-color);
+    background: var(--mantine-color-brand-light);
+  }
+}
+
+.drawerLink {
+  display: block;
+  padding: 12px;
+  border-radius: var(--mantine-radius-md);
+  font-weight: 500;
+
+  &:hover {
+    background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  }
+}
