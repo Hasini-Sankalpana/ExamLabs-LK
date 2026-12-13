@@ -1,101 +1,113 @@
-import React, { useState, useEffect } from 'react';
-import './AboutUs.css';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
+import { Badge, Button, Container, Grid, Image, List, SimpleGrid, Stack, Text, ThemeIcon, Title, Card } from '@mantine/core';
+import { IconArrowRight, IconBulb, IconCheck, IconHeartHandshake, IconTarget } from '@tabler/icons-react';
+import { useAuth } from '../../context/AuthContext';
 import comm_01 from '../../assets/comm_01.png';
 import comm_02 from '../../assets/comm_02.png';
 import comm_03 from '../../assets/comm_03.png';
 
-const AboutUs = ({ token, setShowLogin }) => {
+const SECTIONS = [
+  {
+    badge: 'Download',
+    title: 'Download past papers',
+    image: comm_01,
+    text: 'Access a comprehensive library of O-Level past papers from previous years, for every subject from Science and Maths to ICT, History and more. They are essential for understanding the exam format and practising under real exam conditions.',
+    points: ['Papers from 2000 to today', 'Matching marking schemes', 'Save favorites for quick access'],
+    cta: { label: 'Browse papers', to: '/subjects', auth: false },
+  },
+  {
+    badge: 'Practise',
+    title: 'Take MCQ and essay exams',
+    image: comm_02,
+    text: 'Interactive multiple-choice and structured essay exams designed to prepare you for the real thing. Get instant feedback on MCQs, practise time management and build confidence with every attempt.',
+    points: ['Timed exams with auto-submit', 'Question-by-question report', 'Downloadable PDF results'],
+    cta: { label: 'Start practising', to: '/exams', auth: true },
+  },
+  {
+    badge: 'Improve',
+    title: 'Track your progress',
+    image: comm_03,
+    text: 'Your dashboard shows every score, your average and your trend over time, so you can spot weak areas, stay motivated and tailor your study plan.',
+    points: ['Score history chart', 'Average & best score', 'Completed papers list'],
+    cta: { label: 'Open dashboard', to: '/dashboard', auth: true },
+  },
+];
+
+const VALUES = [
+  { icon: IconTarget, title: 'Our mission', text: 'Give every O-Level student free, easy access to quality exam practice.' },
+  { icon: IconBulb, title: 'Learn by doing', text: 'Practising real papers is the fastest way to build exam confidence.' },
+  { icon: IconHeartHandshake, title: 'For everyone', text: 'Built for students across Sri Lanka, in every subject and stream.' },
+];
+
+export default function AboutUs() {
+  const { user, openLogin } = useAuth();
   const navigate = useNavigate();
-
-
-  const handleGetStarted = () => {
-    if (token) {
-      navigate('/dashboard');
-    } else {
-      setShowLogin(true);
-      const header = document.getElementById('navbar');
-      header.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleGetStartedExams = () => {
-    if (token) {
-      navigate('/exams');
-    } else {
-      setShowLogin(true);
-      const header = document.getElementById('navbar');
-      header.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleDownloadNow = () => {
-    navigate('/subjects');
-  };
+  const go = ({ to, auth }) => (auth && !user ? openLogin(to) : navigate(to));
 
   return (
-    <div className="about-contents" id="about-content">
-          <h1>About Us</h1>
-          <div className="abouts">
-            <div className="about-info">
-              <h3>Download Past Papers</h3>
-              <p>
-                Access a comprehensive library of O-Level past papers from previous
-                years. Download PDFs for all subjects, including Science, Maths,
-                Geography, Information Technology, English, History, and more. These resources are
-                essential for understanding the exam format and practicing under real
-                exam conditions. Start building your own collection of past papers
-                and prepare thoroughly for your exams by practicing regularly. With
-                our extensive database, you'll never run out of materials to review.
-              </p>
-              <button onClick={handleDownloadNow}>Download Now</button>
-            </div>
-            <div className="about-img">
-              <img src={comm_01} alt="Community 01" />
-            </div>
-          </div>
-          <div className="abouts">
-            <div className="about-imgg">
-              <img src={comm_02} alt="Community 02" />
-            </div>
-            <div className="about-infoo">
-              <h3>Take MCQ and Essay Exams</h3>
-              <p>
-                Enroll in interactive multiple-choice and structured essay question
-                exams designed to test your knowledge and prepare you for the real
-                O-Level exams. Our platform provides instant feedback on your
-                performance, allowing you to understand your strengths and areas for
-                improvement. The structured essay exams are helping you to practice
-                time management and develop your writing skills. The more you
-                practice, the more confident you'll become in tackling different
-                types of questions.
-              </p>
-              <button onClick={handleGetStartedExams}>Get Started</button>
-            </div>
-          </div>
-          <div className="abouts">
-            <div className="about-info">
-              <h3>Track Your Progress</h3>
-              <p>
-                Keep an eye on your performance with our detailed and intuitive
-                dashboard. View your scores from multiple-choice and essay exams,
-                track your progress over time, and identify areas that need more
-                focus. Our progress tracker helps you stay motivated by showing you
-                how far you've come and highlighting improvements in your scores. Use
-                these insights to tailor your study plan and maximize your
-                preparation efforts. Watch your scores improve as you consistently
-                practice and prepare for your O-Level exams.
-              </p>
-              <button onClick={handleGetStarted}>Get Started</button>
-            </div>
-            <div className="about-img">
-              <img src={comm_03} alt="Community 03" />
-            </div>
-          </div>
-       
-    </div>
+    <Container size="xl" py={50}>
+      <Stack align="center" ta="center" gap="sm" mb={60}>
+        <Badge variant="light" size="lg">
+          About ExamLabs LK
+        </Badge>
+        <Title order={1} maw={720}>
+          Helping students <span className="gradient-text">master their O-Levels</span>, one paper at a time
+        </Title>
+        <Text c="dimmed" size="lg" maw={640}>
+          ExamLabs LK brings past papers, marking schemes and online practice exams together in one simple place.
+        </Text>
+      </Stack>
+
+      <SimpleGrid cols={{ base: 1, md: 3 }} spacing="lg" mb={80}>
+        {VALUES.map((v) => (
+          <Card key={v.title} padding="xl">
+            <ThemeIcon variant="light" size={48} radius="md">
+              <v.icon size={26} />
+            </ThemeIcon>
+            <Text fw={700} fz="lg" mt="md">
+              {v.title}
+            </Text>
+            <Text c="dimmed" size="sm" mt={6}>
+              {v.text}
+            </Text>
+          </Card>
+        ))}
+      </SimpleGrid>
+
+      <Stack gap={80}>
+        {SECTIONS.map((s, i) => (
+          <Grid key={s.title} align="center" gutter={50}>
+            <Grid.Col span={{ base: 12, md: 6 }} order={{ base: 1, md: i % 2 ? 2 : 1 }}>
+              <Badge variant="dot" mb="sm">
+                {s.badge}
+              </Badge>
+              <Title order={2}>{s.title}</Title>
+              <Text c="dimmed" mt="md">
+                {s.text}
+              </Text>
+              <List
+                mt="md"
+                spacing="xs"
+                icon={
+                  <ThemeIcon size={20} radius="xl" color="teal">
+                    <IconCheck size={13} />
+                  </ThemeIcon>
+                }
+              >
+                {s.points.map((p) => (
+                  <List.Item key={p}>{p}</List.Item>
+                ))}
+              </List>
+              <Button mt="xl" variant="gradient" rightSection={<IconArrowRight size={16} />} onClick={() => go(s.cta)}>
+                {s.cta.label}
+              </Button>
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, md: 6 }} order={{ base: 2, md: i % 2 ? 1 : 2 }}>
+              <Image src={s.image} alt="" maw={440} mx="auto" />
+            </Grid.Col>
+          </Grid>
+        ))}
+      </Stack>
+    </Container>
   );
-};
-
-export default AboutUs;
-
+}

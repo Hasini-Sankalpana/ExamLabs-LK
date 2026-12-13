@@ -1,5 +1,7 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
+import { env } from './env.js';
 
-export const connectDB = async() => {
-    (await mongoose.connect('mongodb+srv://examlabslk:examlabslk@examlabs-lk.fi5mljf.mongodb.net/examlabs-lk').then(() =>console.log("DB connected!")));
-}
+export const connectDB = async () => {
+  await mongoose.connect(env.mongoUri);
+  console.log('DB connected');
+};
